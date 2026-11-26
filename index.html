@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easy Layout</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#141414',
+              hover: '#292929',
+              bg: '#f5f7fa',
+              border: '#e5e9f0',
+            }
+          },
+          boxShadow: {
+            'card': '0 1px 3px rgba(20, 20, 20, 0.03), 0 4px 12px rgba(20, 20, 20, 0.02)',
+            'sheet': '0 10px 30px -5px rgba(20, 20, 20, 0.12), 0 4px 10px -2px rgba(20, 20, 20, 0.05)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Background Blogger menyesuaikan */
+    html, body, .post-body {
+      background-color: #f4f4f4 !important;
+    }
+      
+    * {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      color: #141414;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Photo Slot Interactive Canvas */
+    .photo-slot {
+      position: absolute;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.15s ease;
+    }
+    .photo-slot:hover {
+      z-index: 20;
+      box-shadow: 0 0 0 2px #141414;
+    }
+    .photo-slot:active {
+      cursor: grabbing;
+    }
+
+    .photo-slot img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: center center;
+      pointer-events: none;
+      max-width: none;
+      max-height: none;
+    }
+
+    /* Crop Marks & Guides */
+    .guide-dashed {
+      outline: 1px dashed #64748b;
+      outline-offset: 0px;
+    }
+    .guide-solid {
+      outline: 1px solid #141414;
+      outline-offset: 0px;
+    }
+
+    /* Cutter Corner Marks */
+    .cutter-mark {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .cutter-tl {
+      top: -1px;
+      left: -1px;
+      border-top: 1.5px solid #141414;
+      border-left: 1.5px solid #141414;
+    }
+    .cutter-tr {
+      top: -1px;
+      right: -1px;
+      border-top: 1.5px solid #141414;
+      border-right: 1.5px solid #141414;
+    }
+    .cutter-bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 1.5px solid #141414;
+      border-left: 1.5px solid #141414;
+    }
+    .cutter-br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 1.5px solid #141414;
+      border-right: 1.5px solid #141414;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-[#141414]">
+
+  <!-- HEADER / TOP NAVIGATION -->
+  <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#e5e9f0]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <!-- Link untuk Gambar Desktop (Buka di Tab Baru) -->
+        <a href="https://www.sohadstudio.web.id" target="_blank" rel="noopener noreferrer" class="hidden md:block">
+          <img alt="Sohad Studio Desktop" class="h-10 w-auto object-contain" src="https://raw.githubusercontent.com/sohadstudio/assets/main/Logo%20Sohad%20Studio%20Desktop.png" />
+        </a>
+
+        <!-- Link untuk Gambar Mobile (Buka di Tab Baru) -->
+        <a href="https://www.sohadstudio.web.id" target="_blank" rel="noopener noreferrer" class="block md:hidden">
+          <img alt="Sohad Studio Mobile" class="h-9 w-auto object-contain" src="https://raw.githubusercontent.com/sohadstudio/assets/main/Logo%20Sohad%20Studio%20Mobile.png" />
+        </a>
+
+        <span class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 rounded-md border border-slate-200">Layout Cetak Foto</span>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="flex items-center gap-2">
+        <button onclick="confirmReset()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#141414] bg-white border border-[#e2e8f0] hover:bg-[#f8fafc] hover:border-[#cbd5e1] transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+
+        <button onclick="handlePrint()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-[#141414] hover:bg-[#292929] active:scale-[0.99] transition shadow-sm cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Cetak</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT SIDEBAR: CONTROLS & LAYERS (5 cols on lg) -->
+      <div class="no-print lg:col-span-5 space-y-5">
+
+        <!-- CARD 1: KERTAS & SATUAN -->
+        <section class="bg-white rounded-2xl border border-[#e5e9f0] shadow-card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="ruler" class="w-4 h-4 text-[#141414]"></i>
+              <h2 class="text-xs font-extrabold tracking-wider uppercase text-[#141414]">Kertas &amp; Satuan</h2>
+            </div>
+            <span id="paper-dimension-badge" class="text-[11px] font-semibold text-[#64748b] bg-[#f8fafc] px-2 py-0.5 rounded border border-[#e2e8f0]">
+              14.8 × 21.0 cm
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Satuan Ukuran -->
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Satuan Ukuran</label>
+              <div class="relative">
+                <select id="unit-select" onchange="changeUnit(this.value)" class="w-full appearance-none bg-white border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#141414] focus:outline-none focus:border-[#141414] transition cursor-pointer">
+                  <option value="cm" selected>Centimeter (cm)</option>
+                  <option value="mm">Milimeter (mm)</option>
+                  <option value="in">Inci (inch)</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-[#64748b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- Ukuran Kertas -->
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Ukuran Kertas</label>
+              <div class="relative">
+                <select id="paper-select" onchange="changePaperPreset(this.value)" class="w-full appearance-none bg-white border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#141414] focus:outline-none focus:border-[#141414] transition cursor-pointer">
+                  <option value="A4">A4 (210 × 297 mm)</option>
+                  <option value="A5" selected>A5 (148 × 210 mm)</option>
+                  <option value="A3">A3 (297 × 420 mm)</option>
+                  <option value="F4">F4 / Folio (215 × 330 mm)</option>
+                  <option value="4R">4R (102 × 152 mm)</option>
+                  <option value="custom">Custom (Ukuran Sendiri)</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-[#64748b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+
+            <!-- Custom Paper Input (Hidden unless Custom selected) -->
+            <div id="custom-paper-box" class="hidden sm:col-span-2 grid grid-cols-2 gap-3 bg-[#f8fafc] p-3 rounded-xl border border-[#e2e8f0]">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#475569] mb-1">Lebar Kertas (<span class="unit-label">cm</span>)</label>
+                <input type="number" step="0.1" min="1" id="custom-paper-w" onchange="updateCustomPaper()" class="w-full bg-white border border-[#cbd5e1] rounded-lg px-3 py-1.5 text-sm font-semibold text-[#141414] focus:outline-none focus:border-[#141414]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[#475569] mb-1">Tinggi Kertas (<span class="unit-label">cm</span>)</label>
+                <input type="number" step="0.1" min="1" id="custom-paper-h" onchange="updateCustomPaper()" class="w-full bg-white border border-[#cbd5e1] rounded-lg px-3 py-1.5 text-sm font-semibold text-[#141414] focus:outline-none focus:border-[#141414]" />
+              </div>
+            </div>
+
+            <!-- Orientasi Kertas -->
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Orientasi Kertas</label>
+              <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#f1f5f9] rounded-xl border border-[#e2e8f0]">
+                <button type="button" id="btn-orient-portrait" onclick="setOrientation('portrait')" class="py-1.5 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-[#141414] border border-[#141414] shadow-xs">
+                  Potret
+                </button>
+                <button type="button" id="btn-orient-landscape" onclick="setOrientation('landscape')" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[#64748b] hover:text-[#141414]">
+                  Lanskap
+                </button>
+              </div>
+            </div>
+
+            <!-- Garis Potong (Guides) -->
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Garis Potong (Guides)</label>
+              <div class="relative">
+                <select id="guides-select" onchange="changeGuides(this.value)" class="w-full appearance-none bg-white border border-[#cbd5e1] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#141414] focus:outline-none focus:border-[#141414] transition cursor-pointer">
+                  <option value="none">Tanpa Garis</option>
+                  <option value="cutter" selected>Tanda Potong Sudut (Cutter - Offset 1.5mm)</option>
+                  <option value="dashed">Garis Putus-putus (Offset 1.5mm)</option>
+                  <option value="solid">Garis Tipis Border (Offset 1.5mm)</option>
+                </select>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-[#64748b] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 2: DAFTAR FOTO / LAYER -->
+        <section class="bg-white rounded-2xl border border-[#e5e9f0] shadow-card p-5">
+          <div class="flex items-center justify-between mb-3.5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="layers" class="w-4 h-4 text-[#141414]"></i>
+              <h2 class="text-xs font-extrabold tracking-wider uppercase text-[#141414]">
+                Daftar Foto / Layer ( <span id="layer-count">0</span> )
+              </h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="autoOptimizeOrder()" id="btn-auto-sort" title="Urutkan otomatis berdasarkan ukuran agar penyusunan lebih rapat" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#141414] bg-[#f1f5f9] hover:bg-[#e2e8f0] transition cursor-pointer">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Rapikan</span>
+              </button>
+              <button type="button" onclick="triggerFileUpload()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#141414] hover:bg-[#292929] active:scale-[0.98] transition shadow-xs cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                <span>Tambah Foto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hidden File Input -->
+          <input type="file" id="photo-file-input" accept="image/*" multiple class="hidden" onchange="handleFilesSelected(this.files)" />
+
+          <!-- Tips Box -->
+          <div class="bg-[#f8fafc] border border-[#e2e8f0] rounded-xl p-3 mb-4 flex items-start gap-2.5">
+            <div class="w-4 h-4 rounded-full bg-[#141414] text-white flex items-center justify-center shrink-0 mt-0.5 text-[10px] font-bold">i</div>
+            <p class="text-xs text-[#475569] leading-relaxed">
+              Tips: Arahkan kursor ke foto di panel kanan lalu <strong class="text-[#141414] font-semibold">putar roda mouse (scroll)</strong> untuk memperbesar/memperkecil (zoom) foto secara instan! Klik &amp; geser untuk mengubah posisinya.
+            </p>
+          </div>
+
+          <!-- Dropzone (Shown when empty) -->
+          <div id="dropzone-empty" onclick="triggerFileUpload()" class="border-2 border-dashed border-[#cbd5e1] hover:border-[#141414] bg-[#fcfdfe] hover:bg-[#f8fafc] rounded-2xl py-9 px-4 flex flex-col items-center justify-center text-center transition cursor-pointer group">
+            <div class="w-11 h-11 rounded-full bg-[#f1f5f9] group-hover:bg-[#141414] text-[#94a3b8] group-hover:text-white flex items-center justify-center mb-2.5 transition">
+              <i data-lucide="cloud-upload" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-semibold text-[#64748b] group-hover:text-[#141414] transition">
+              Belum ada foto. Klik "Tambah Foto" atau seret gambar ke sini.
+            </p>
+            <p class="text-[11px] text-[#94a3b8] mt-1">Mendukung JPG, PNG, WEBP (Bisa pilih banyak foto sekaligus)</p>
+          </div>
+
+          <!-- Layers List Container -->
+          <div id="layers-container" class="hidden space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
+
+          <!-- Compact Dropzone Footer when layers exist -->
+          <div id="dropzone-compact" onclick="triggerFileUpload()" class="hidden mt-3 border border-dashed border-[#cbd5e1] hover:border-[#141414] rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 text-xs font-semibold text-[#64748b] hover:text-[#141414] bg-[#f8fafc] transition cursor-pointer">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>Tarik &amp; lepas foto tambahan ke sini</span>
+          </div>
+        </section>
+
+        <!-- CARD 3: PENGATURAN MARGIN & JARAK -->
+        <section class="bg-white rounded-2xl border border-[#e5e9f0] shadow-card p-5">
+          <div class="flex items-center gap-2 mb-4">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#141414]"></i>
+            <h2 class="text-xs font-extrabold tracking-wider uppercase text-[#141414]">Pengaturan Margin &amp; Jarak</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Margin Atas/Bawah (<span class="unit-label">cm</span>)</label>
+              <input type="number" step="0.1" min="0" id="margin-y" value="1.0" oninput="updateMargins()" class="w-full bg-white border border-[#cbd5e1] rounded-xl px-3.5 py-2 text-sm font-medium text-[#141414] focus:outline-none focus:border-[#141414] transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Margin Kiri/Kanan (<span class="unit-label">cm</span>)</label>
+              <input type="number" step="0.1" min="0" id="margin-x" value="1.0" oninput="updateMargins()" class="w-full bg-white border border-[#cbd5e1] rounded-xl px-3.5 py-2 text-sm font-medium text-[#141414] focus:outline-none focus:border-[#141414] transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Jarak Antar Foto X (<span class="unit-label">cm</span>)</label>
+              <input type="number" step="0.05" min="0" id="gap-x" value="0.2" oninput="updateMargins()" class="w-full bg-white border border-[#cbd5e1] rounded-xl px-3.5 py-2 text-sm font-medium text-[#141414] focus:outline-none focus:border-[#141414] transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#475569] mb-1.5">Jarak Antar Foto Y (<span class="unit-label">cm</span>)</label>
+              <input type="number" step="0.05" min="0" id="gap-y" value="0.2" oninput="updateMargins()" class="w-full bg-white border border-[#cbd5e1] rounded-xl px-3.5 py-2 text-sm font-medium text-[#141414] focus:outline-none focus:border-[#141414] transition" />
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT PANEL: LIVE PRINT PREVIEW (7 cols on lg) -->
+      <div class="lg:col-span-7 lg:sticky lg:top-22">
+        <section class="bg-white rounded-2xl border border-[#e5e9f0] shadow-card p-5 flex flex-col">
+          <!-- Preview Header -->
+          <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-xs font-extrabold tracking-wider uppercase text-[#141414]">Pratinjau Lembar Cetak</h2>
+              <span id="page-count-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#f1f5f9] text-[#141414]">
+                0 Halaman
+              </span>
+              <span id="total-photos-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f8fafc] text-[#64748b] border border-[#e2e8f0]">
+                0 Foto Terpasang
+              </span>
+            </div>
+
+            <!-- Preview Zoom Controls -->
+            <div class="flex items-center gap-1.5">
+              <span id="zoom-level-text" class="text-xs font-semibold text-[#64748b] mr-1">100%</span>
+              <button type="button" onclick="adjustPreviewZoom(0.1)" title="Perbesar Pratinjau" class="w-8 h-8 rounded-lg bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#141414] flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="zoom-in" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="adjustPreviewZoom(-0.1)" title="Perkecil Pratinjau" class="w-8 h-8 rounded-lg bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#141414] flex items-center justify-center transition cursor-pointer">
+                <i data-lucide="zoom-out" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="resetPreviewZoom()" class="px-2.5 h-8 rounded-lg bg-[#f1f5f9] hover:bg-[#e2e8f0] text-xs font-bold text-[#141414] transition cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Empty State Preview Canvas -->
+          <div id="preview-empty-state" class="no-print bg-[#dde3ec]/70 rounded-xl min-h-[260px] flex flex-col items-center justify-center p-8 text-center border border-[#d5dce6]">
+            <p class="text-xs sm:text-sm font-medium text-[#64748b]">
+              Silakan tambahkan foto untuk melihat pratinjau tata letak.
+            </p>
+          </div>
+
+          <!-- Active Print Sheets Container -->
+          <div id="print-area" class="hidden bg-[#e5eaf1] rounded-xl p-4 sm:p-6 overflow-auto max-h-[calc(100vh-195px)] flex flex-col items-center gap-8">
+            <!-- Pages injected here by JS -->
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="no-print bg-white border-t border-gray-200 mt-12 py-6 text-center text-xs text-gray-500">
+    <p>© 2026 Sohad Studio. All Rights Reserved.</p>
+  </footer>
+
+  <!-- CONFIRM RESET MODAL -->
+  <div id="reset-modal" class="no-print hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#e5e9f0] shadow-xl max-w-sm w-full p-6 text-center">
+      <div class="w-11 h-11 rounded-full bg-[#f1f5f9] text-[#141414] flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-extrabold text-[#141414] mb-1">Reset Semua Pengaturan?</h3>
+      <p class="text-xs text-[#64748b] mb-5">Semua daftar foto dan pengaturan tata letak akan dikembalikan ke awal.</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeResetModal()" class="py-2.5 rounded-xl text-xs font-bold text-[#141414] bg-[#f1f5f9] hover:bg-[#e2e8f0] cursor-pointer">Batal</button>
+        <button onclick="executeReset()" class="py-2.5 rounded-xl text-xs font-bold text-white bg-[#141414] hover:bg-[#292929] cursor-pointer">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-[#141414] text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-semibold">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-message">Berhasil disimpan</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * EASY LAYOUT CETAK FOTO - ENGINE & STATE
+     * Semua dimensi internal disimpan dalam milimeter (mm) untuk presisi cetak 100%,
+     * lalu dikonversi secara real-time ke unit pilihan pengguna (cm, mm, inch).
+     */
+
+    const UNIT_FACTORS = {
+      mm: 1,
+      cm: 10,
+      in: 25.4
+    };
+
+    const PAPER_PRESETS_MM = {
+      A4: { w: 210, h: 297, label: 'A4' },
+      A5: { w: 148, h: 210, label: 'A5' },
+      A3: { w: 297, h: 420, label: 'A3' },
+      F4: { w: 215, h: 330, label: 'F4' },
+      '4R': { w: 102, h: 152, label: '4R' }
+    };
+
+    const PHOTO_SIZE_PRESETS_MM = [
+      { id: '2x3', name: 'Pas Foto 2\u00d73 cm', w: 20, h: 30 },
+      { id: '3x4', name: 'Pas Foto 3\u00d74 cm', w: 30, h: 40 },
+      { id: '4x6', name: 'Pas Foto 4\u00d76 cm', w: 40, h: 60 },
+      { id: '2R', name: '2R (6 \u00d7 9 cm)', w: 60, h: 90 },
+      { id: '3R', name: '3R (8.9 \u00d7 12.7 cm)', w: 89, h: 127 },
+      { id: '4R', name: '4R (10.2 \u00d7 15.2 cm)', w: 102, h: 152 },
+      { id: '5R', name: '5R (12.7 \u00d7 17.8 cm)', w: 127, h: 178 },
+      { id: 'polaroid', name: 'Polaroid (5.4 \u00d7 8.6 cm)', w: 54, h: 86 },
+      { id: 'square', name: 'Square (5 \u00d7 5 cm)', w: 50, h: 50 },
+      { id: 'custom', name: 'Custom Ukuran...', w: 50, h: 70 }
+    ];
+
+    // Application State (all dimensions in mm)
+    let state = {
+      unit: 'cm',
+      paperPreset: 'A5',
+      paperWidthMm: 148,
+      paperHeightMm: 210,
+      orientation: 'portrait', // 'portrait' | 'landscape'
+      guides: 'cutter', // 'none' | 'cutter' | 'dashed' | 'solid'
+      marginXMm: 10,
+      marginYMm: 10,
+      gapXMm: 2,
+      gapYMm: 2,
+      previewZoom: 1.0,
+      layers: []
+    };
+
+    // Drag/Pan Interaction State
+    let dragState = {
+      active: false,
+      layerId: null,
+      startX: 0,
+      startY: 0,
+      initialPanX: 0,
+      initialPanY: 0,
+      slotW: 1,
+      slotH: 1
+    };
+
+    // Initialize Icons & Drag-and-Drop
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupGlobalDropzone();
+      syncInputsFromState();
+      renderAll();
+    });
+
+    // Helper: Convert mm to current display unit
+    function fromMm(mmVal) {
+      const factor = UNIT_FACTORS[state.unit];
+      const val = mmVal / factor;
+      if (state.unit === 'mm') return Math.round(val * 10) / 10;
+      if (state.unit === 'in') return Math.round(val * 100) / 100;
+      return Math.round(val * 100) / 100;
+    }
+
+    // Helper: Convert current display unit to mm
+    function toMm(displayVal) {
+      const num = parseFloat(displayVal);
+      if (isNaN(num) || num < 0) return 0;
+      return num * UNIT_FACTORS[state.unit];
+    }
+
+    // Show Toast Notification
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // Setup Drag & Drop on Left Card & Window
+    function setupGlobalDropzone() {
+      const dropTargets = [document.getElementById('dropzone-empty'), document.getElementById('dropzone-compact')];
+      dropTargets.forEach(el => {
+        if (!el) return;
+        ['dragenter', 'dragover'].forEach(evt => {
+          el.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.add('border-[#141414]', 'bg-[#f1f5f9]');
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          el.addEventListener(evt, e => {
+            e.preventDefault();
+            e.stopPropagation();
+            el.classList.remove('border-[#141414]', 'bg-[#f1f5f9]');
+          });
+        });
+        el.addEventListener('drop', e => {
+          if (e.dataTransfer && e.dataTransfer.files.length) {
+            handleFilesSelected(e.dataTransfer.files);
+          }
+        });
+      });
+    }
+
+    function triggerFileUpload() {
+      document.getElementById('photo-file-input').click();
+    }
+
+    // Handle Image Upload (Supports Multiple Files)
+    function handleFilesSelected(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+
+      let loadedCount = 0;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const isImgLandscape = img.naturalWidth > img.naturalHeight;
+            const defaultPreset = '4x6';
+            const wMm = isImgLandscape ? 60 : 40;
+            const hMm = isImgLandscape ? 40 : 60;
+
+            state.layers.push({
+              id: 'layer_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+              name: file.name,
+              src: e.target.result,
+              naturalWidth: img.naturalWidth,
+              naturalHeight: img.naturalHeight,
+              presetId: defaultPreset,
+              widthMm: wMm,
+              heightMm: hMm,
+              copies: 1,
+              rotation: 0, // 0, 90, 180, 270
+              zoom: 1.0,
+              panX: 0,
+              panY: 0
+            });
+
+            loadedCount++;
+            if (loadedCount === files.length) {
+              renderAll();
+              showToast(`${files.length} foto berhasil ditambahkan & disusun otomatis`);
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('photo-file-input').value = '';
+    }
+
+    // Unit & Paper Settings
+    function changeUnit(newUnit) {
+      state.unit = newUnit;
+      syncInputsFromState();
+      renderLayersList();
+    }
+
+    function changePaperPreset(presetKey) {
+      state.paperPreset = presetKey;
+      const customBox = document.getElementById('custom-paper-box');
+      if (presetKey === 'custom') {
+        customBox.classList.remove('hidden');
+      } else {
+        customBox.classList.add('hidden');
+        const p = PAPER_PRESETS_MM[presetKey];
+        if (state.orientation === 'portrait') {
+          state.paperWidthMm = p.w;
+          state.paperHeightMm = p.h;
+        } else {
+          state.paperWidthMm = p.h;
+          state.paperHeightMm = p.w;
+        }
+      }
+      syncInputsFromState();
+      renderPreview();
+    }
+
+    function updateCustomPaper() {
+      const w = toMm(document.getElementById('custom-paper-w').value);
+      const h = toMm(document.getElementById('custom-paper-h').value);
+      if (w >= 20 && h >= 20) {
+        state.paperWidthMm = w;
+        state.paperHeightMm = h;
+        syncInputsFromState();
+        renderPreview();
+      }
+    }
+
+    function setOrientation(orient) {
+      if (state.orientation === orient) return;
+      state.orientation = orient;
+      const temp = state.paperWidthMm;
+      state.paperWidthMm = state.paperHeightMm;
+      state.paperHeightMm = temp;
+
+      syncInputsFromState();
+      renderPreview();
+    }
+
+    function changeGuides(val) {
+      state.guides = val;
+      renderPreview();
+    }
+
+    function updateMargins() {
+      state.marginYMm = toMm(document.getElementById('margin-y').value);
+      state.marginXMm = toMm(document.getElementById('margin-x').value);
+      state.gapXMm = toMm(document.getElementById('gap-x').value);
+      state.gapYMm = toMm(document.getElementById('gap-y').value);
+      renderPreview();
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('unit-select').value = state.unit;
+      document.getElementById('paper-select').value = state.paperPreset;
+      document.getElementById('guides-select').value = state.guides;
+
+      document.querySelectorAll('.unit-label').forEach(el => {
+        el.textContent = state.unit;
+      });
+
+      document.getElementById('custom-paper-w').value = fromMm(state.paperWidthMm);
+      document.getElementById('custom-paper-h').value = fromMm(state.paperHeightMm);
+
+      document.getElementById('margin-y').value = fromMm(state.marginYMm);
+      document.getElementById('margin-x').value = fromMm(state.marginXMm);
+      document.getElementById('gap-x').value = fromMm(state.gapXMm);
+      document.getElementById('gap-y').value = fromMm(state.gapYMm);
+
+      // Update Orientation Buttons
+      const btnP = document.getElementById('btn-orient-portrait');
+      const btnL = document.getElementById('btn-orient-landscape');
+      if (state.orientation === 'portrait') {
+        btnP.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-[#141414] border border-[#141414] shadow-xs';
+        btnL.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[#64748b] hover:text-[#141414] border border-transparent';
+      } else {
+        btnL.className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-[#141414] border border-[#141414] shadow-xs';
+        btnP.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[#64748b] hover:text-[#141414] border border-transparent';
+      }
+
+      document.getElementById('paper-dimension-badge').textContent =
+        `${fromMm(state.paperWidthMm)} \u00d7 ${fromMm(state.paperHeightMm)} ${state.unit}`;
+    }
+
+    // Layer Operations
+    function updateLayerPreset(layerId, presetId) {
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+      layer.presetId = presetId;
+      if (presetId !== 'custom') {
+        const found = PHOTO_SIZE_PRESETS_MM.find(p => p.id === presetId);
+        if (found) {
+          const wasLandscape = layer.widthMm > layer.heightMm;
+          if (wasLandscape && found.w < found.h) {
+            layer.widthMm = found.h;
+            layer.heightMm = found.w;
+          } else {
+            layer.widthMm = found.w;
+            layer.heightMm = found.h;
+          }
+        }
+      }
+      renderAll();
+    }
+
+    function updateLayerCustomSize(layerId, axis, val) {
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+      const mmVal = toMm(val);
+      if (mmVal < 5) return;
+      layer.presetId = 'custom';
+      if (axis === 'w') layer.widthMm = mmVal;
+      if (axis === 'h') layer.heightMm = mmVal;
+      renderAll();
+    }
+
+    // FIX: Memutar kotak SEKALIGUS memutar foto 90 derajat searah jarum jam
+    function toggleLayerOrientation(layerId) {
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+      const tmp = layer.widthMm;
+      layer.widthMm = layer.heightMm;
+      layer.heightMm = tmp;
+      layer.rotation = ((layer.rotation || 0) + 90) % 360;
+      layer.panX = 0;
+      layer.panY = 0;
+      renderAll();
+    }
+
+    function updateLayerCopies(layerId, deltaOrVal, isAbsolute = false) {
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+      if (isAbsolute) {
+        const v = parseInt(deltaOrVal, 10);
+        layer.copies = isNaN(v) || v < 1 ? 1 : Math.min(200, v);
+      } else {
+        layer.copies = Math.max(1, Math.min(200, layer.copies + deltaOrVal));
+      }
+      renderAll();
+    }
+
+    function resetLayerTransform(layerId) {
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+      layer.zoom = 1.0;
+      layer.panX = 0;
+      layer.panY = 0;
+      renderAll();
+    }
+
+    function moveLayer(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= state.layers.length) return;
+      const temp = state.layers[index];
+      state.layers[index] = state.layers[target];
+      state.layers[target] = temp;
+      renderAll();
+    }
+
+    function duplicateLayer(index) {
+      const orig = state.layers[index];
+      if (!orig) return;
+      const copy = {
+        ...orig,
+        id: 'layer_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+        name: orig.name + ' (Salinan)'
+      };
+      state.layers.splice(index + 1, 0, copy);
+      renderAll();
+    }
+
+    function removeLayer(index) {
+      state.layers.splice(index, 1);
+      renderAll();
+    }
+
+    function autoOptimizeOrder() {
+      state.layers.sort((a, b) => (b.widthMm * b.heightMm) - (a.widthMm * a.heightMm));
+      renderAll();
+      showToast('Urutan foto dioptimalkan agar ruang kertas terisi maksimal');
+    }
+
+    // Render Layer Cards on Left Panel
+    function renderLayersList() {
+      const countEl = document.getElementById('layer-count');
+      const emptyEl = document.getElementById('dropzone-empty');
+      const listEl = document.getElementById('layers-container');
+      const compactDrop = document.getElementById('dropzone-compact');
+      const autoSortBtn = document.getElementById('btn-auto-sort');
+
+      countEl.textContent = state.layers.length;
+
+      if (state.layers.length === 0) {
+        emptyEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        compactDrop.classList.add('hidden');
+        autoSortBtn.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+      compactDrop.classList.remove('hidden');
+      if (state.layers.length > 1) {
+        autoSortBtn.classList.remove('hidden');
+      } else {
+        autoSortBtn.classList.add('hidden');
+      }
+
+      listEl.innerHTML = state.layers.map((layer, idx) => {
+        const isLandscape = layer.widthMm > layer.heightMm;
+        const orientLabel = layer.widthMm === layer.heightMm ? 'Persegi' : (isLandscape ? 'Lanskap' : 'Potret');
+        const wDisp = fromMm(layer.widthMm);
+        const hDisp = fromMm(layer.heightMm);
+        const rot = layer.rotation || 0;
+
+        const optionsHtml = PHOTO_SIZE_PRESETS_MM.map(p =>
+          `<option value="${p.id}" ${layer.presetId === p.id ? 'selected' : ''}>${p.name}</option>`
+        ).join('');
+
+        return `
+          <div class="bg-[#f8fafc] border border-[#e2e8f0] hover:border-[#cbd5e1] rounded-xl p-3 transition">
+            <!-- Top Row: Thumbnail + Info + Layer Actions -->
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-[#cbd5e1] shrink-0 flex items-center justify-center">
+                <img src="${layer.src}" alt="${layer.name}" style="transform: rotate(${rot}deg);" class="w-full h-full object-cover" />
+                <span class="absolute bottom-0 right-0 bg-[#141414]/85 text-white text-[9px] font-bold px-1 rounded-tl">
+                  #${idx + 1}
+                </span>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-bold text-[#141414] truncate" title="${layer.name}">${layer.name}</p>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold ${isLandscape ? 'bg-[#141414] text-white' : 'bg-white text-[#141414] border border-[#cbd5e1]'}">
+                    ${orientLabel}
+                  </span>
+                  <span class="text-[11px] font-semibold text-[#64748b]">
+                    ${wDisp} \u00d7 ${hDisp} ${state.unit}${rot > 0 ? ` (${rot}\u00b0)` : ''}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Layer Reorder / Duplicate / Delete -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="moveLayer(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Naikkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#141414] disabled:opacity-35 flex items-center justify-center text-[#141414] transition cursor-pointer">
+                  <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="moveLayer(${idx}, 1)" ${idx === state.layers.length - 1 ? 'disabled' : ''} title="Turunkan Urutan" class="w-7 h-7 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#141414] disabled:opacity-35 flex items-center justify-center text-[#141414] transition cursor-pointer">
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="duplicateLayer(${idx})" title="Duplikat Layer" class="w-7 h-7 rounded-lg bg-white border border-[#e2e8f0] hover:border-[#141414] flex items-center justify-center text-[#141414] transition cursor-pointer">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" onclick="removeLayer(${idx})" title="Hapus Foto" class="w-7 h-7 rounded-lg bg-white border border-[#e2e8f0] hover:bg-red-50 hover:border-red-300 hover:text-red-600 flex items-center justify-center text-[#64748b] transition cursor-pointer">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Middle Row: Setting Ukuran Foto & Flip Orientasi -->
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-7">
+                <label class="block text-[10px] font-bold uppercase tracking-wide text-[#64748b] mb-1">Ukuran Foto</label>
+                <div class="relative">
+                  <select onchange="updateLayerPreset('${layer.id}', this.value)" class="w-full appearance-none bg-white border border-[#cbd5e1] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#141414] focus:outline-none focus:border-[#141414] cursor-pointer">
+                    ${optionsHtml}
+                  </select>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-[#64748b] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+              </div>
+
+              <!-- Putar 90 Derajat -->
+              <div class="col-span-2">
+                <label class="block text-[10px] font-bold uppercase tracking-wide text-[#64748b] mb-1">Putar</label>
+                <button type="button" onclick="toggleLayerOrientation('${layer.id}')" title="Putar Foto & Bingkai 90°" class="w-full h-[30px] rounded-lg bg-white border border-[#cbd5e1] hover:border-[#141414] flex items-center justify-center text-[#141414] transition cursor-pointer">
+                  <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              <!-- Jumlah Copy -->
+              <div class="col-span-3">
+                <label class="block text-[10px] font-bold uppercase tracking-wide text-[#64748b] mb-1">Jumlah</label>
+                <div class="flex items-center bg-white border border-[#cbd5e1] rounded-lg h-[30px] overflow-hidden">
+                  <button type="button" onclick="updateLayerCopies('${layer.id}', -1)" class="w-6 h-full hover:bg-[#f1f5f9] text-xs font-bold text-[#141414] cursor-pointer">-</button>
+                  <input type="number" min="1" max="200" value="${layer.copies}" onchange="updateLayerCopies('${layer.id}', this.value, true)" class="w-full text-center text-xs font-bold text-[#141414] focus:outline-none" />
+                  <button type="button" onclick="updateLayerCopies('${layer.id}', 1)" class="w-6 h-full hover:bg-[#f1f5f9] text-xs font-bold text-[#141414] cursor-pointer">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Width x Height Inputs -->
+            <div class="mt-2 pt-2 border-t border-[#e2e8f0] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-[#64748b]">L:</span>
+                <input type="number" step="0.1" min="0.5" value="${wDisp}" onchange="updateLayerCustomSize('${layer.id}', 'w', this.value)" class="w-16 bg-white border border-[#cbd5e1] rounded-md px-2 py-1 text-xs font-semibold text-[#141414] focus:outline-none focus:border-[#141414]" />
+                <span class="text-[11px] font-semibold text-[#64748b]">\u00d7 T:</span>
+                <input type="number" step="0.1" min="0.5" value="${hDisp}" onchange="updateLayerCustomSize('${layer.id}', 'h', this.value)" class="w-16 bg-white border border-[#cbd5e1] rounded-md px-2 py-1 text-xs font-semibold text-[#141414] focus:outline-none focus:border-[#141414]" />
+                <span class="text-[11px] font-medium text-[#64748b]">${state.unit}</span>
+              </div>
+
+              <button type="button" onclick="resetLayerTransform('${layer.id}')" title="Reset Zoom & Posisi Foto" class="text-[11px] font-semibold text-[#64748b] hover:text-[#141414] flex items-center gap-1 cursor-pointer">
+                <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                <span>Reset Crop</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    /**
+     * SMART 2D BIN-PACKING ALGORITHM (MAXRECTS BEST-SHORT-SIDE-FIT)
+     */
+    function computeAutoLayoutPages() {
+      if (state.layers.length === 0) return [];
+
+      const hasGuides = state.guides !== 'none';
+      const borderMm = hasGuides ? 1.5 : 0;
+
+      const items = [];
+      state.layers.forEach((layer, layerIdx) => {
+        for (let c = 0; c < layer.copies; c++) {
+          items.push({
+            layerId: layer.id,
+            layerIndex: layerIdx,
+            copyIndex: c,
+            layer: layer,
+            w: layer.widthMm + (borderMm * 2),
+            h: layer.heightMm + (borderMm * 2),
+            hasBorder: hasGuides,
+            borderMm: borderMm
+          });
+        }
+      });
+
+      const usableW = Math.max(10, state.paperWidthMm - (state.marginXMm * 2));
+      const usableH = Math.max(10, state.paperHeightMm - (state.marginYMm * 2));
+      const gapX = state.gapXMm;
+      const gapY = state.gapYMm;
+
+      const pages = [];
+
+      function createNewPage() {
+        return {
+          placements: [],
+          freeRects: [{ x: 0, y: 0, w: usableW, h: usableH }]
+        };
+      }
+
+      function findBestPosition(page, itemW, itemH) {
+        let bestNode = null;
+        let bestShortSideFit = Infinity;
+        let bestLongSideFit = Infinity;
+
+        for (let i = 0; i < page.freeRects.length; i++) {
+          const rect = page.freeRects[i];
+          if (rect.w + 0.01 >= itemW && rect.h + 0.01 >= itemH) {
+            const leftoverHoriz = Math.abs(rect.w - itemW);
+            const leftoverVert = Math.abs(rect.h - itemH);
+            const shortSideFit = Math.min(leftoverHoriz, leftoverVert);
+            const longSideFit = Math.max(leftoverHoriz, leftoverVert);
+
+            const isBetter =
+              (rect.y < (bestNode ? bestNode.y - 0.5 : Infinity)) ||
+              (Math.abs(rect.y - (bestNode ? bestNode.y : 0)) <= 0.5 && shortSideFit < bestShortSideFit) ||
+              (Math.abs(rect.y - (bestNode ? bestNode.y : 0)) <= 0.5 && shortSideFit === bestShortSideFit && longSideFit < bestLongSideFit);
+
+            if (isBetter) {
+              bestNode = { x: rect.x, y: rect.y, w: itemW, h: itemH };
+              bestShortSideFit = shortSideFit;
+              bestLongSideFit = longSideFit;
+            }
+          }
+        }
+        return bestNode;
+      }
+
+      function splitFreeNode(freeNode, usedNode) {
+        if (
+          usedNode.x >= freeNode.x + freeNode.w ||
+          usedNode.x + usedNode.w <= freeNode.x ||
+          usedNode.y >= freeNode.y + freeNode.h ||
+          usedNode.y + usedNode.h <= freeNode.y
+        ) {
+          return [freeNode];
+        }
+
+        const newNodes = [];
+        if (usedNode.y > freeNode.y && usedNode.y < freeNode.y + freeNode.h) {
+          newNodes.push({ x: freeNode.x, y: freeNode.y, w: freeNode.w, h: usedNode.y - freeNode.y });
+        }
+        if (usedNode.y + usedNode.h < freeNode.y + freeNode.h) {
+          newNodes.push({ x: freeNode.x, y: usedNode.y + usedNode.h, w: freeNode.w, h: (freeNode.y + freeNode.h) - (usedNode.y + usedNode.h) });
+        }
+        if (usedNode.x > freeNode.x && usedNode.x < freeNode.x + freeNode.w) {
+          newNodes.push({ x: freeNode.x, y: freeNode.y, w: usedNode.x - freeNode.x, h: freeNode.h });
+        }
+        if (usedNode.x + usedNode.w < freeNode.x + freeNode.w) {
+          newNodes.push({ x: usedNode.x + usedNode.w, y: freeNode.y, w: (freeNode.x + freeNode.w) - (usedNode.x + usedNode.w), h: freeNode.h });
+        }
+        return newNodes;
+      }
+
+      function pruneFreeList(freeRects) {
+        for (let i = 0; i < freeRects.length; i++) {
+          for (let j = i + 1; j < freeRects.length; j++) {
+            const a = freeRects[i];
+            const b = freeRects[j];
+            if (isContainedIn(a, b)) {
+              freeRects.splice(i, 1);
+              i--;
+              break;
+            }
+            if (isContainedIn(b, a)) {
+              freeRects.splice(j, 1);
+              j--;
+            }
+          }
+        }
+      }
+
+      function isContainedIn(a, b) {
+        return (
+          a.x >= b.x - 0.01 &&
+          a.y >= b.y - 0.01 &&
+          a.x + a.w <= b.x + b.w + 0.01 &&
+          a.y + a.h <= b.y + b.h + 0.01
+        );
+      }
+
+      function placeItemOnPage(page, item, pos) {
+        page.placements.push({
+          ...item,
+          xMm: state.marginXMm + pos.x,
+          yMm: state.marginYMm + pos.y,
+          wMm: item.w,
+          hMm: item.h
+        });
+
+        const reservedRect = {
+          x: pos.x,
+          y: pos.y,
+          w: item.w + gapX,
+          h: item.h + gapY
+        };
+
+        let nextFreeRects = [];
+        for (let i = 0; i < page.freeRects.length; i++) {
+          const splits = splitFreeNode(page.freeRects[i], reservedRect);
+          nextFreeRects.push(...splits);
+        }
+        pruneFreeList(nextFreeRects);
+        page.freeRects = nextFreeRects;
+      }
+
+      items.forEach(item => {
+        const clampedW = Math.min(item.w, usableW);
+        const clampedH = Math.min(item.h, usableH);
+        const packItem = { ...item, w: clampedW, h: clampedH };
+
+        let placed = false;
+        for (let pIdx = 0; pIdx < pages.length; pIdx++) {
+          const pos = findBestPosition(pages[pIdx], packItem.w, packItem.h);
+          if (pos) {
+            placeItemOnPage(pages[pIdx], packItem, pos);
+            placed = true;
+            break;
+          }
+        }
+
+        if (!placed) {
+          const newPage = createNewPage();
+          const pos = findBestPosition(newPage, packItem.w, packItem.h);
+          if (pos) {
+            placeItemOnPage(newPage, packItem, pos);
+          }
+          pages.push(newPage);
+        }
+      });
+
+      return pages;
+    }
+
+    // Preview Zoom Controls
+    function adjustPreviewZoom(delta) {
+      state.previewZoom = Math.max(0.4, Math.min(2.2, Math.round((state.previewZoom + delta) * 10) / 10));
+      renderPreview();
+    }
+
+    function resetPreviewZoom() {
+      state.previewZoom = 1.0;
+      renderPreview();
+    }
+
+    // Helper: Menghitung ukuran & transformasi gambar dengan memperhitungkan rotasi 90/180/270 derajat
+    function getImageDisplayStyles(layer, photoWMm, photoHMm, pxPerMm) {
+      const rot = (layer.rotation || 0) % 360;
+      const isRotated90 = (rot === 90 || rot === 270);
+
+      // Ukuran bingkai dalam pixel
+      const boxW = photoWMm * pxPerMm;
+      const boxH = photoHMm * pxPerMm;
+
+      // Dimensi gambar asli setelah diputar
+      const effNatW = isRotated90 ? layer.naturalHeight : layer.naturalWidth;
+      const effNatH = isRotated90 ? layer.naturalWidth : layer.naturalHeight;
+      const effImgAspect = effNatW / effNatH;
+      const boxAspect = boxW / boxH;
+
+      // Hitung ukuran elemen <img> sebelum diputar (cover penuh kotak)
+      let elW, elH;
+      if (!isRotated90) {
+        if (effImgAspect > boxAspect) {
+          elH = boxH;
+          elW = boxH * effImgAspect;
+        } else {
+          elW = boxW;
+          elH = boxW / effImgAspect;
+        }
+      } else {
+        // Saat diputar 90/270 deg, lebar elemen menjadi tinggi visual & tinggi elemen menjadi lebar visual
+        if (effImgAspect > boxAspect) {
+          elW = boxH;
+          elH = boxH * effImgAspect;
+        } else {
+          elH = boxW;
+          elW = boxW / effImgAspect;
+        }
+      }
+
+      const sizeCss = `width: ${elW}px; height: ${elH}px;`;
+      const transformCss = `transform: translate(calc(-50% + ${layer.panX}%), calc(-50% + ${layer.panY}%)) rotate(${rot}deg) scale(${layer.zoom});`;
+
+      return { sizeCss, transformCss };
+    }
+
+    // Render Right Preview Canvas
+    function renderPreview() {
+      const emptyPreview = document.getElementById('preview-empty-state');
+      const printArea = document.getElementById('print-area');
+      const pageCountBadge = document.getElementById('page-count-badge');
+      const totalPhotosBadge = document.getElementById('total-photos-badge');
+      const zoomText = document.getElementById('zoom-level-text');
+
+      zoomText.textContent = Math.round(state.previewZoom * 100) + '%';
+
+      const pages = computeAutoLayoutPages();
+      const totalPlacements = pages.reduce((acc, p) => acc + p.placements.length, 0);
+
+      pageCountBadge.textContent = `${pages.length} Halaman`;
+      totalPhotosBadge.textContent = `${totalPlacements} Foto Terpasang`;
+
+      if (pages.length === 0) {
+        emptyPreview.classList.remove('hidden');
+        printArea.classList.add('hidden');
+        printArea.innerHTML = '';
+        return;
+      }
+
+      emptyPreview.classList.add('hidden');
+      printArea.classList.remove('hidden');
+
+      const containerWidth = Math.max(300, printArea.clientWidth - 48);
+      const baseScale = Math.min(containerWidth / state.paperWidthMm, 3.2);
+      const pxPerMm = baseScale * state.previewZoom;
+
+      printArea.innerHTML = pages.map((page, pageIndex) => {
+        const sheetWpx = state.paperWidthMm * pxPerMm;
+        const sheetHpx = state.paperHeightMm * pxPerMm;
+
+        const slotsHtml = page.placements.map((slot) => {
+          const leftPct = (slot.xMm / state.paperWidthMm) * 100;
+          const topPct = (slot.yMm / state.paperHeightMm) * 100;
+          const widthPct = (slot.wMm / state.paperWidthMm) * 100;
+          const heightPct = (slot.hMm / state.paperHeightMm) * 100;
+
+          const borderMm = slot.hasBorder ? slot.borderMm : 0;
+          const photoWMm = slot.wMm - (borderMm * 2);
+          const photoHMm = slot.hMm - (borderMm * 2);
+
+          const innerLeftPct = slot.hasBorder ? (borderMm / slot.wMm) * 100 : 0;
+          const innerTopPct = slot.hasBorder ? (borderMm / slot.hMm) * 100 : 0;
+          const innerWidthPct = slot.hasBorder ? (photoWMm / slot.wMm) * 100 : 100;
+          const innerHeightPct = slot.hasBorder ? (photoHMm / slot.hMm) * 100 : 100;
+
+          const { sizeCss, transformCss } = getImageDisplayStyles(slot.layer, photoWMm, photoHMm, pxPerMm);
+
+          let guideClass = '';
+          let cutterHtml = '';
+          if (slot.hasBorder) {
+            if (state.guides === 'dashed') guideClass = 'guide-dashed';
+            if (state.guides === 'solid') guideClass = 'guide-solid';
+            if (state.guides === 'cutter') {
+              cutterHtml = `
+                <span class="cutter-mark cutter-tl"></span>
+                <span class="cutter-mark cutter-tr"></span>
+                <span class="cutter-mark cutter-bl"></span>
+                <span class="cutter-mark cutter-br"></span>
+              `;
+            }
+          }
+
+          return `
+            <div
+              class="photo-slot ${guideClass} ${slot.hasBorder ? 'bg-white shadow-xs' : 'bg-[#f1f5f9]'}"
+              data-layer-id="${slot.layerId}"
+              style="left: ${leftPct}%; top: ${topPct}%; width: ${widthPct}%; height: ${heightPct}%;"
+              onwheel="handleSlotWheel(event, '${slot.layerId}')"
+              onmousedown="startSlotDrag(event, '${slot.layerId}')"
+              ontouchstart="startSlotTouch(event, '${slot.layerId}')"
+              title="Scroll untuk Zoom \u2022 Klik & geser untuk atur posisi foto"
+            >
+              <div class="absolute overflow-hidden" style="left: ${innerLeftPct}%; top: ${innerTopPct}%; width: ${innerWidthPct}%; height: ${innerHeightPct}%;">
+                <img src="${slot.layer.src}" style="${sizeCss} ${transformCss}" alt="" />
+              </div>
+              ${cutterHtml}
+              <span class="slot-badge no-print absolute top-1 left-1 bg-[#141414]/75 text-white text-[9px] font-bold px-1.5 py-0.5 rounded opacity-0 hover:opacity-100 transition pointer-events-none">
+                #${slot.layerIndex + 1} (${Math.round(slot.layer.zoom * 100)}%)
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="flex flex-col items-center">
+            <div class="no-print mb-1.5 flex items-center gap-2 text-[11px] font-bold text-[#64748b]">
+              <span>Halaman ${pageIndex + 1} dari ${pages.length}</span>
+              <span>\u2022</span>
+              <span>${page.placements.length} foto</span>
+            </div>
+            <div
+              class="print-sheet relative bg-white shadow-sheet shrink-0"
+              style="width: ${sheetWpx}px; height: ${sheetHpx}px;"
+            >
+              ${slotsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Interactive Wheel Zoom on Photo Slot in Preview
+    function handleSlotWheel(e, layerId) {
+      e.preventDefault();
+      e.stopPropagation();
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      layer.zoom = Math.max(0.5, Math.min(4.0, Math.round((layer.zoom + delta) * 100) / 100));
+      updateSlotTransformsInDOM(layerId, layer);
+    }
+
+    // Interactive Drag / Pan on Photo Slot in Preview
+    function startSlotDrag(e, layerId) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+
+      const slotRect = e.currentTarget.getBoundingClientRect();
+      dragState = {
+        active: true,
+        layerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        initialPanX: layer.panX,
+        initialPanY: layer.panY,
+        slotW: slotRect.width,
+        slotH: slotRect.height
+      };
+    }
+
+    function startSlotTouch(e, layerId) {
+      if (e.touches.length !== 1) return;
+      const layer = state.layers.find(l => l.id === layerId);
+      if (!layer) return;
+
+      const touch = e.touches[0];
+      const slotRect = e.currentTarget.getBoundingClientRect();
+      dragState = {
+        active: true,
+        layerId,
+        startX: touch.clientX,
+        startY: touch.clientY,
+        initialPanX: layer.panX,
+        initialPanY: layer.panY,
+        slotW: slotRect.width,
+        slotH: slotRect.height
+      };
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (!dragState.active) return;
+      const layer = state.layers.find(l => l.id === dragState.layerId);
+      if (!layer) return;
+
+      const dxPct = ((e.clientX - dragState.startX) / dragState.slotW) * 100;
+      const dyPct = ((e.clientY - dragState.startY) / dragState.slotH) * 100;
+      layer.panX = Math.max(-80, Math.min(80, dragState.initialPanX + dxPct));
+      layer.panY = Math.max(-80, Math.min(80, dragState.initialPanY + dyPct));
+      updateSlotTransformsInDOM(dragState.layerId, layer);
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!dragState.active || e.touches.length !== 1) return;
+      const layer = state.layers.find(l => l.id === dragState.layerId);
+      if (!layer) return;
+
+      const touch = e.touches[0];
+      const dxPct = ((touch.clientX - dragState.startX) / dragState.slotW) * 100;
+      const dyPct = ((touch.clientY - dragState.startY) / dragState.slotH) * 100;
+      layer.panX = Math.max(-80, Math.min(80, dragState.initialPanX + dxPct));
+      layer.panY = Math.max(-80, Math.min(80, dragState.initialPanY + dyPct));
+      updateSlotTransformsInDOM(dragState.layerId, layer);
+    }, { passive: true });
+
+    window.addEventListener('mouseup', () => { dragState.active = false; });
+    window.addEventListener('touchend', () => { dragState.active = false; });
+
+    // Fast DOM update during wheel/drag
+    function updateSlotTransformsInDOM(layerId, layer) {
+      const rot = (layer.rotation || 0) % 360;
+      const slots = document.querySelectorAll(`.photo-slot[data-layer-id="${layerId}"]`);
+      slots.forEach(slot => {
+        const img = slot.querySelector('img');
+        if (img) {
+          img.style.transform = `translate(calc(-50% + ${layer.panX}%), calc(-50% + ${layer.panY}%)) rotate(${rot}deg) scale(${layer.zoom})`;
+        }
+      });
+    }
+
+    /**
+     * FIX PRINT: Menggunakan iframe cetak terisolasi agar hasil print 100% persis pratinjau,
+     * bebas dari elemen Blogger, dan tidak pernah menambah halaman kosong ekstra.
+     */
+    function handlePrint() {
+      if (state.layers.length === 0) {
+        showToast('Tambahkan foto terlebih dahulu sebelum mencetak');
+        return;
+      }
+
+      const pages = computeAutoLayoutPages();
+      // Gunakan skala presisi 1mm = 3.7795275591px (96 DPI standar browser)
+      const printPxPerMm = 3.7795275591;
+
+      const sheetsMarkup = pages.map((page) => {
+        const slotsMarkup = page.placements.map((slot) => {
+          const borderMm = slot.hasBorder ? slot.borderMm : 0;
+          const photoWMm = slot.wMm - (borderMm * 2);
+          const photoHMm = slot.hMm - (borderMm * 2);
+
+          const { sizeCss, transformCss } = getImageDisplayStyles(slot.layer, photoWMm, photoHMm, printPxPerMm);
+
+          let borderStyle = '';
+          let cutterHtml = '';
+          if (slot.hasBorder) {
+            if (state.guides === 'dashed') borderStyle = 'outline: 0.3mm dashed #64748b;';
+            if (state.guides === 'solid') borderStyle = 'outline: 0.3mm solid #141414;';
+            if (state.guides === 'cutter') {
+              cutterHtml = `
+                <span class="cm cm-tl"></span>
+                <span class="cm cm-tr"></span>
+                <span class="cm cm-bl"></span>
+                <span class="cm cm-br"></span>
+              `;
+            }
+          }
+
+          return `
+            <div class="slot" style="left:${slot.xMm}mm; top:${slot.yMm}mm; width:${slot.wMm}mm; height:${slot.hMm}mm; ${borderStyle}">
+              <div class="inner" style="left:${borderMm}mm; top:${borderMm}mm; width:${photoWMm}mm; height:${photoHMm}mm;">
+                <img src="${slot.layer.src}" style="${sizeCss} ${transformCss}" />
+              </div>
+              ${cutterHtml}
+            </div>
+          `;
+        }).join('');
+
+        return `<div class="sheet">${slotsMarkup}</div>`;
+      }).join('');
+
+      // Hapus iframe cetak lama jika ada
+      const oldFrame = document.getElementById('sohad-print-frame');
+      if (oldFrame) oldFrame.remove();
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'sohad-print-frame';
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Cetak Foto - Sohad Studio</title>
+          <style>
+            @page {
+              size: ${state.paperWidthMm}mm ${state.paperHeightMm}mm;
+              margin: 0 !important;
+            }
+            * {
+              box-sizing: border-box;
+              margin: 0;
+              padding: 0;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            html, body {
+              width: ${state.paperWidthMm}mm;
+              background: #ffffff;
+            }
+            .sheet {
+              position: relative;
+              width: ${state.paperWidthMm}mm;
+              height: ${state.paperHeightMm}mm;
+              background: #ffffff;
+              overflow: hidden;
+              page-break-after: always;
+              break-after: page;
+            }
+            .sheet:last-child {
+              page-break-after: auto;
+              break-after: auto;
+            }
+            .slot {
+              position: absolute;
+              background: #ffffff;
+            }
+            .inner {
+              position: absolute;
+              overflow: hidden;
+            }
+            .inner img {
+              position: absolute;
+              top: 50%;
+              left: 50%;
+              transform-origin: center center;
+              max-width: none;
+              max-height: none;
+            }
+            .cm {
+              position: absolute;
+              width: 2.2mm;
+              height: 2.2mm;
+              z-index: 10;
+            }
+            .cm-tl { top: 0; left: 0; border-top: 0.4mm solid #141414; border-left: 0.4mm solid #141414; }
+            .cm-tr { top: 0; right: 0; border-top: 0.4mm solid #141414; border-right: 0.4mm solid #141414; }
+            .cm-bl { bottom: 0; left: 0; border-bottom: 0.4mm solid #141414; border-left: 0.4mm solid #141414; }
+            .cm-br { bottom: 0; right: 0; border-bottom: 0.4mm solid #141414; border-right: 0.4mm solid #141414; }
+          </style>
+        </head>
+        <body>
+          ${sheetsMarkup}
+        </body>
+        </html>
+      `);
+      doc.close();
+
+      // Tunggu gambar selesai dimuat di dalam iframe lalu jalankan print
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      }, 250);
+    }
+
+    function confirmReset() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function executeReset() {
+      state = {
+        unit: 'cm',
+        paperPreset: 'A5',
+        paperWidthMm: 148,
+        paperHeightMm: 210,
+        orientation: 'portrait',
+        guides: 'cutter',
+        marginXMm: 10,
+        marginYMm: 10,
+        gapXMm: 2,
+        gapYMm: 2,
+        previewZoom: 1.0,
+        layers: []
+      };
+      document.getElementById('custom-paper-box').classList.add('hidden');
+      syncInputsFromState();
+      renderAll();
+      closeResetModal();
+      showToast('Semua pengaturan & foto telah direset');
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.layers.length > 0) renderPreview();
+    });
+
+    function renderAll() {
+      renderLayersList();
+      renderPreview();
+    }
+  </script>
+</body>
+</html>
